@@ -14,6 +14,7 @@ import {
   Settings,
   Activity,
   User,
+  PanelLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,6 +46,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const qc = useQueryClient();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("sidebar-collapsed") === "true";
+    }
+    return false;
+  });
 
   const { data: profile } = useQuery({
     queryKey: ["me"],
@@ -94,19 +101,24 @@ export function AppShell({ children }: { children: ReactNode }) {
       <QuickDock />
 
       {/* Docked Sidebar Navigation (Solid border, flat design, sharp corners) */}
-      <aside className="hidden md:flex flex-col w-64 border-r border-border bg-sidebar sticky top-0 h-screen shrink-0">
-        <div className="h-16 flex items-center gap-3 px-4 border-b border-border">
-          <div className="size-8 rounded-sm bg-primary flex items-center justify-center">
+      <aside className={cn(
+        "hidden md:flex flex-col border-r border-border bg-sidebar sticky top-0 h-screen shrink-0 transition-all duration-300 ease-in-out",
+        sidebarCollapsed ? "w-16" : "w-64"
+      )}>
+        <div className={cn("h-16 flex items-center border-b border-border", sidebarCollapsed ? "justify-center px-0" : "gap-3 px-4")}>
+          <div className="size-8 rounded-sm bg-primary flex items-center justify-center shrink-0">
             <Factory className="size-4.5 text-primary-foreground" />
           </div>
-          <div className="leading-tight">
-            <div className="font-bold text-foreground text-sm tracking-tight">
-              MAM Industries
+          {!sidebarCollapsed && (
+            <div className="leading-tight animate-fade-in">
+              <div className="font-bold text-foreground text-sm tracking-tight">
+                MAM Industries
+              </div>
+              <div className="text-[9px] text-muted-foreground uppercase tracking-wider font-mono">
+                ERP Console
+              </div>
             </div>
-            <div className="text-[9px] text-muted-foreground uppercase tracking-wider font-mono">
-              ERP Console
-            </div>
-          </div>
+          )}
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -124,11 +136,13 @@ export function AppShell({ children }: { children: ReactNode }) {
                   to={item.to}
                   preload="intent"
                   className={cn(
-                    "group relative flex items-center gap-2.5 rounded-sm px-3 py-2 text-xs font-medium transition-all duration-150 border border-transparent",
+                    "group relative flex items-center rounded-sm px-3 py-2 text-xs font-medium transition-all duration-150 border border-transparent",
+                    sidebarCollapsed ? "justify-center" : "gap-2.5",
                     active
                       ? "bg-white/[0.04] text-foreground border-white/[0.05]"
                       : "text-muted-foreground hover:bg-white/[0.02] hover:text-foreground",
                   )}
+                  title={sidebarCollapsed ? item.label : undefined}
                 >
                   {active && (
                     <motion.span
@@ -143,15 +157,15 @@ export function AppShell({ children }: { children: ReactNode }) {
                       active ? "text-primary" : "text-muted-foreground group-hover:text-foreground",
                     )}
                   />
-                  {item.label}
+                  {!sidebarCollapsed && <span>{item.label}</span>}
                 </Link>
               </motion.div>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-border text-[9px] text-muted-foreground uppercase tracking-widest font-mono flex items-center justify-between">
-          <span>v2.0 · Carbon ERP</span>
+        <div className={cn("p-4 border-t border-border text-[9px] text-muted-foreground uppercase tracking-widest font-mono flex items-center", sidebarCollapsed ? "justify-center" : "justify-between")}>
+          {!sidebarCollapsed && <span>v2.0 · Carbon ERP</span>}
           <span className="size-1.5 rounded-full bg-success" />
         </div>
       </aside>
@@ -159,6 +173,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-16 border-b border-border bg-card sticky top-0 z-30 flex items-center gap-3 px-4 md:px-6 shadow-sm">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              const newVal = !sidebarCollapsed;
+              setSidebarCollapsed(newVal);
+              localStorage.setItem("sidebar-collapsed", String(newVal));
+            }}
+            className="hidden md:flex size-9 rounded-sm border border-transparent hover:border-border hover:bg-white/[0.02] cursor-pointer"
+            title={sidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+          >
+            <PanelLeft className="size-4 text-muted-foreground hover:text-foreground" />
+          </Button>
           <CommandTrigger onClick={() => setPaletteOpen(true)} />
           <div className="flex-1" />
           <NotificationsBell />

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { customerSchema, fmtDate, inr } from "@/lib/erp";
 import { toast } from "sonner";
-import { Plus, Users, Search } from "lucide-react";
+import { Plus, Users, Search, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/customers")({
   head: () => ({ meta: [{ title: "Customers — MAM ERP" }] }),
@@ -37,6 +37,18 @@ function CustomersPage() {
       if (error) throw error;
       return data;
     },
+  });
+
+  const deleteCustomer = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("customers").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Customer deleted");
+      qc.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (e: any) => toast.error(e.message),
   });
 
   const filtered = customers.filter((c: any) => {
@@ -87,9 +99,23 @@ function CustomersPage() {
           return (
             <div
               key={c.id}
-              className="panel p-5 hover:shadow-[var(--shadow-elevated)] transition-shadow"
+              className="panel p-5 hover:shadow-[var(--shadow-elevated)] transition-shadow relative group"
             >
-              <div className="font-display font-semibold truncate">{c.company_name}</div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:bg-destructive/10 h-8 w-8"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm("Are you sure you want to delete this customer?")) {
+                    deleteCustomer.mutate(c.id);
+                  }
+                }}
+                disabled={deleteCustomer.isPending}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+              <div className="font-display font-semibold truncate pr-8">{c.company_name}</div>
               <div className="text-sm text-muted-foreground truncate">
                 {c.contact_person || "—"}
               </div>

@@ -555,8 +555,10 @@ export type Database = {
           bank_name: string | null
           company_pan: string | null
           created_at: string
+          custom_styles: Json | null
           document_title: string | null
           id: string
+          logo_base64: string | null
           name: string
           notes: string | null
           pdf_format: string | null
@@ -572,8 +574,10 @@ export type Database = {
           bank_name?: string | null
           company_pan?: string | null
           created_at?: string
+          custom_styles?: Json | null
           document_title?: string | null
           id?: string
+          logo_base64?: string | null
           name: string
           notes?: string | null
           pdf_format?: string | null
@@ -589,8 +593,10 @@ export type Database = {
           bank_name?: string | null
           company_pan?: string | null
           created_at?: string
+          custom_styles?: Json | null
           document_title?: string | null
           id?: string
+          logo_base64?: string | null
           name?: string
           notes?: string | null
           pdf_format?: string | null
@@ -610,6 +616,7 @@ export type Database = {
           company_pan: string | null
           created_at: string
           created_by: string | null
+          custom_styles: Json | null
           customer_address: string | null
           customer_company: string | null
           customer_email: string | null
@@ -628,6 +635,7 @@ export type Database = {
           gst_pct: number
           id: string
           lead_id: string | null
+          logo_base64: string | null
           notes: string | null
           pdf_format: string | null
           po_date: string | null
@@ -654,6 +662,7 @@ export type Database = {
           company_pan?: string | null
           created_at?: string
           created_by?: string | null
+          custom_styles?: Json | null
           customer_address?: string | null
           customer_company?: string | null
           customer_email?: string | null
@@ -672,6 +681,7 @@ export type Database = {
           gst_pct?: number
           id?: string
           lead_id?: string | null
+          logo_base64?: string | null
           notes?: string | null
           pdf_format?: string | null
           po_date?: string | null
@@ -698,6 +708,7 @@ export type Database = {
           company_pan?: string | null
           created_at?: string
           created_by?: string | null
+          custom_styles?: Json | null
           customer_address?: string | null
           customer_company?: string | null
           customer_email?: string | null
@@ -716,6 +727,7 @@ export type Database = {
           gst_pct?: number
           id?: string
           lead_id?: string | null
+          logo_base64?: string | null
           notes?: string | null
           pdf_format?: string | null
           po_date?: string | null
