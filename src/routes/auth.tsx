@@ -18,8 +18,8 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [email, setEmail] = useState("syxdmatheen.9@gmail.com");
-  const [password, setPassword] = useState("#7619365978.Mh");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [isClient, setIsClient] = useState(false);
 

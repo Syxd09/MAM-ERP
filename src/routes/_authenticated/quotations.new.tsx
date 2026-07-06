@@ -89,7 +89,9 @@ function NewQuotationPage() {
     customer_gst: "",
     customer_address: "",
     discount_pct: 0,
-    gst_pct: 18,
+    cgst_pct: 9,
+    sgst_pct: 9,
+    igst_pct: 0,
     valid_until: "",
     notes: "",
     terms: "",
@@ -142,22 +144,28 @@ function NewQuotationPage() {
       supabase.from("quotation_template_items").select("*").eq("template_id", templateId).order("position"),
     ]);
     if (t) {
-      setForm((f) => ({
-        ...f,
-        document_title: t.document_title || "QUOTATION",
-        pdf_format: (t.pdf_format || "standard") as "standard" | "classic",
-        terms: t.terms || "",
-        notes: t.notes || "",
-        bank_name: t.bank_name || "BANK OF INDIA",
-        bank_acc_no: t.bank_acc_no || "",
-        bank_ifsc: t.bank_ifsc || "",
-        company_pan: t.company_pan || "",
-        signatory_company: t.signatory_company || "For MAM Industries",
-        signatory_name: t.signatory_name || "Mari Muthu R",
-        print_seal: t.print_seal ?? true,
-        logo_base64: t.logo_base64 || "",
-        custom_styles: typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles }),
-      }));
+      setForm((f) => {
+        const parsedStyles = typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles });
+        return {
+          ...f,
+          document_title: t.document_title || "QUOTATION",
+          pdf_format: (t.pdf_format || "standard") as "standard" | "classic",
+          terms: t.terms || "",
+          notes: t.notes || "",
+          bank_name: t.bank_name || "BANK OF INDIA",
+          bank_acc_no: t.bank_acc_no || "",
+          bank_ifsc: t.bank_ifsc || "",
+          company_pan: t.company_pan || "",
+          signatory_company: t.signatory_company || "For MAM Industries",
+          signatory_name: t.signatory_name || "Mari Muthu R",
+          print_seal: t.print_seal ?? true,
+          logo_base64: t.logo_base64 || "",
+          custom_styles: parsedStyles,
+          cgst_pct: parsedStyles.cgst_pct !== undefined ? Number(parsedStyles.cgst_pct || 0) : 9,
+          sgst_pct: parsedStyles.sgst_pct !== undefined ? Number(parsedStyles.sgst_pct || 0) : 9,
+          igst_pct: parsedStyles.igst_pct !== undefined ? Number(parsedStyles.igst_pct || 0) : 0,
+        };
+      });
       if (itemsData && itemsData.length > 0) {
         setItems(
           itemsData.map((it) => ({
@@ -320,10 +328,13 @@ function NewQuotationPage() {
     );
     const discount_amount = (subtotal * Number(form.discount_pct || 0)) / 100;
     const after = subtotal - discount_amount;
-    const gst_amount = (after * Number(form.gst_pct || 0)) / 100;
+    const cgst_amount = (after * Number(form.cgst_pct || 0)) / 100;
+    const sgst_amount = (after * Number(form.sgst_pct || 0)) / 100;
+    const igst_amount = (after * Number(form.igst_pct || 0)) / 100;
+    const gst_amount = cgst_amount + sgst_amount + igst_amount;
     const grand_total = after + gst_amount;
-    return { subtotal, discount_amount, gst_amount, grand_total };
-  }, [items, form.discount_pct, form.gst_pct]);
+    return { subtotal, discount_amount, gst_amount, grand_total, cgst_amount, sgst_amount, igst_amount };
+  }, [items, form.discount_pct, form.cgst_pct, form.sgst_pct, form.igst_pct]);
 
   const save = useMutation({
     mutationFn: async (alsoDownload: boolean) => {
@@ -347,7 +358,7 @@ function NewQuotationPage() {
         subtotal: totals.subtotal,
         discount_pct: form.discount_pct,
         discount_amount: totals.discount_amount,
-        gst_pct: form.gst_pct,
+        gst_pct: Number(form.cgst_pct || 0) + Number(form.sgst_pct || 0) + Number(form.igst_pct || 0),
         gst_amount: totals.gst_amount,
         grand_total: totals.grand_total,
         notes: form.notes,
@@ -375,7 +386,9 @@ function NewQuotationPage() {
         signatory_name: form.signatory_name || "Mari Muthu R",
         print_seal: form.print_seal,
         logo_base64: form.logo_base64 || null,
-        custom_styles: form.custom_styles,
+        custom_styles: typeof form.custom_styles === "string" 
+          ? JSON.stringify({ ...JSON.parse(form.custom_styles), cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct })
+          : { ...form.custom_styles, cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct },
       };
 
       const { data: q, error } = await supabase
@@ -413,6 +426,7 @@ function NewQuotationPage() {
     const timer = setTimeout(() => {
       try {
         const doc = generateQuotationPDF({
+          quotation_number: form.quotation_number || "MAM-2026-XXXX",
           customer_name: form.customer_name || "Customer Name",
           customer_company: form.customer_company,
           customer_phone: form.customer_phone,
@@ -426,7 +440,7 @@ function NewQuotationPage() {
           subtotal: totals.subtotal,
           discount_amount: totals.discount_amount,
           discount_pct: form.discount_pct,
-          gst_pct: form.gst_pct,
+          gst_pct: Number(form.cgst_pct || 0) + Number(form.sgst_pct || 0) + Number(form.igst_pct || 0),
           gst_amount: totals.gst_amount,
           grand_total: totals.grand_total,
           items: items.map(it => ({
@@ -458,7 +472,9 @@ function NewQuotationPage() {
           signatory_name: form.signatory_name,
           print_seal: form.print_seal,
           logo_base64: form.logo_base64,
-          custom_styles: form.custom_styles,
+          custom_styles: typeof form.custom_styles === "string"
+            ? JSON.stringify({ ...JSON.parse(form.custom_styles), cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct })
+            : { ...form.custom_styles, cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct },
           preview: true
         } as any);
 
@@ -1149,12 +1165,30 @@ function NewQuotationPage() {
               </div>
               <Row label="Discount" value={`– ${inr(totals.discount_amount)}`} />
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">GST %</span>
+                <span className="text-muted-foreground">CGST %</span>
                 <Input
                   type="number"
                   className="w-20 h-7 text-right"
-                  value={form.gst_pct}
-                  onChange={(e) => setForm({ ...form, gst_pct: Number(e.target.value) })}
+                  value={form.cgst_pct}
+                  onChange={(e) => setForm({ ...form, cgst_pct: Number(e.target.value) })}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">SGST %</span>
+                <Input
+                  type="number"
+                  className="w-20 h-7 text-right"
+                  value={form.sgst_pct}
+                  onChange={(e) => setForm({ ...form, sgst_pct: Number(e.target.value) })}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">IGST %</span>
+                <Input
+                  type="number"
+                  className="w-20 h-7 text-right"
+                  value={form.igst_pct}
+                  onChange={(e) => setForm({ ...form, igst_pct: Number(e.target.value) })}
                 />
               </div>
               <Row label="GST" value={inr(totals.gst_amount)} />

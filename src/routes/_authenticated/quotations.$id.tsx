@@ -123,6 +123,12 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [customerId, setCustomerId] = useState<string>(quotation.customer_id || "");
+  const parsedStylesInit = quotation.custom_styles ? (typeof quotation.custom_styles === "string" ? JSON.parse(quotation.custom_styles) : quotation.custom_styles) : {};
+  const hasCustomGstSplit = parsedStylesInit.cgst_pct !== undefined || parsedStylesInit.sgst_pct !== undefined || parsedStylesInit.igst_pct !== undefined;
+  const initCgst = hasCustomGstSplit ? Number(parsedStylesInit.cgst_pct || 0) : Number(quotation.gst_pct || 18) / 2;
+  const initSgst = hasCustomGstSplit ? Number(parsedStylesInit.sgst_pct || 0) : Number(quotation.gst_pct || 18) / 2;
+  const initIgst = hasCustomGstSplit ? Number(parsedStylesInit.igst_pct || 0) : 0;
+
   const [form, setForm] = useState({
     quotation_number: quotation.quotation_number || "",
     customer_name: quotation.customer_name || "",
@@ -132,7 +138,9 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
     customer_gst: quotation.customer_gst || "",
     customer_address: quotation.customer_address || "",
     discount_pct: Number(quotation.discount_pct || 0),
-    gst_pct: Number(quotation.gst_pct || 18),
+    cgst_pct: initCgst,
+    sgst_pct: initSgst,
+    igst_pct: initIgst,
     valid_until: quotation.valid_until || "",
     notes: quotation.notes || "",
     terms: quotation.terms || "",
@@ -348,7 +356,9 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
         customer_gst: quotation.customer_gst || "",
         customer_address: quotation.customer_address || "",
         discount_pct: Number(quotation.discount_pct || 0),
-        gst_pct: Number(quotation.gst_pct || 18),
+        cgst_pct: initCgst,
+        sgst_pct: initSgst,
+        igst_pct: initIgst,
         valid_until: quotation.valid_until || "",
         notes: quotation.notes || "",
         terms: quotation.terms || "",
@@ -406,10 +416,13 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
     );
     const discount_amount = (subtotal * Number(form.discount_pct || 0)) / 100;
     const after = subtotal - discount_amount;
-    const gst_amount = (after * Number(form.gst_pct || 0)) / 100;
+    const cgst_amount = (after * Number(form.cgst_pct || 0)) / 100;
+    const sgst_amount = (after * Number(form.sgst_pct || 0)) / 100;
+    const igst_amount = (after * Number(form.igst_pct || 0)) / 100;
+    const gst_amount = cgst_amount + sgst_amount + igst_amount;
     const grand_total = after + gst_amount;
-    return { subtotal, discount_amount, gst_amount, grand_total };
-  }, [items, form.discount_pct, form.gst_pct]);
+    return { subtotal, discount_amount, gst_amount, grand_total, cgst_amount, sgst_amount, igst_amount };
+  }, [items, form.discount_pct, form.cgst_pct, form.sgst_pct, form.igst_pct]);
 
   const save = useMutation({
     mutationFn: async (alsoDownload: boolean) => {
@@ -429,7 +442,7 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
         subtotal: totals.subtotal,
         discount_pct: form.discount_pct,
         discount_amount: totals.discount_amount,
-        gst_pct: form.gst_pct,
+        gst_pct: Number(form.cgst_pct || 0) + Number(form.sgst_pct || 0) + Number(form.igst_pct || 0),
         gst_amount: totals.gst_amount,
         grand_total: totals.grand_total,
         notes: form.notes,
@@ -455,7 +468,9 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
         signatory_name: form.signatory_name || "Mari Muthu R",
         print_seal: form.print_seal,
         logo_base64: form.logo_base64 || null,
-        custom_styles: form.custom_styles,
+        custom_styles: typeof form.custom_styles === "string" 
+          ? JSON.stringify({ ...JSON.parse(form.custom_styles), cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct })
+          : { ...form.custom_styles, cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct },
         updated_at: new Date().toISOString(),
       };
 
@@ -510,6 +525,7 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
     const timer = setTimeout(() => {
       try {
         const doc = generateQuotationPDF({
+          quotation_number: form.quotation_number || quotation.quotation_number,
           customer_name: form.customer_name || "Customer Name",
           customer_company: form.customer_company,
           customer_phone: form.customer_phone,
@@ -523,7 +539,7 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
           subtotal: totals.subtotal,
           discount_amount: totals.discount_amount,
           discount_pct: form.discount_pct,
-          gst_pct: form.gst_pct,
+          gst_pct: Number(form.cgst_pct || 0) + Number(form.sgst_pct || 0) + Number(form.igst_pct || 0),
           gst_amount: totals.gst_amount,
           grand_total: totals.grand_total,
           items: items.map(it => ({
@@ -555,7 +571,9 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
           signatory_name: form.signatory_name,
           print_seal: form.print_seal,
           logo_base64: form.logo_base64,
-          custom_styles: form.custom_styles,
+          custom_styles: typeof form.custom_styles === "string"
+            ? JSON.stringify({ ...JSON.parse(form.custom_styles), cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct })
+            : { ...form.custom_styles, cgst_pct: form.cgst_pct, sgst_pct: form.sgst_pct, igst_pct: form.igst_pct },
           preview: true
         } as any);
 
@@ -1246,12 +1264,30 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
               </div>
               <Row label="Discount" value={`– ${inr(totals.discount_amount)}`} />
               <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">GST %</span>
+                <span className="text-muted-foreground">CGST %</span>
                 <Input
                   type="number"
                   className="w-20 h-7 text-right"
-                  value={form.gst_pct}
-                  onChange={(e) => setForm({ ...form, gst_pct: Number(e.target.value) })}
+                  value={form.cgst_pct}
+                  onChange={(e) => setForm({ ...form, cgst_pct: Number(e.target.value) })}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">SGST %</span>
+                <Input
+                  type="number"
+                  className="w-20 h-7 text-right"
+                  value={form.sgst_pct}
+                  onChange={(e) => setForm({ ...form, sgst_pct: Number(e.target.value) })}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">IGST %</span>
+                <Input
+                  type="number"
+                  className="w-20 h-7 text-right"
+                  value={form.igst_pct}
+                  onChange={(e) => setForm({ ...form, igst_pct: Number(e.target.value) })}
                 />
               </div>
               <Row label="GST" value={inr(totals.gst_amount)} />
