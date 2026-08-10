@@ -308,7 +308,7 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
     };
     const numLabel = styles.quotation_no_label || (q.status === "approved" ? "INVOICE No:" : "QUOTATION No:");
     drawMetaRow(numLabel, q.quotation_number, 184);
-    drawMetaRow("DATE:", fmtDate(q.created_at), 200);
+    drawMetaRow("DATE:", styles.date_override || fmtDate(q.created_at), 200);
     drawMetaRow("PO No:", q.po_number || "", 214);
     drawMetaRow("Date:", q.po_date ? fmtDate(q.po_date) : "", 228);
     drawMetaRow("Vehicle No:", q.vehicle_no || "", 244);
@@ -727,7 +727,7 @@ export function generateClassicPDF(q: QuotationPDFData): jsPDF | void {
     doc.text("Date: ", 361.00, 210.00);
     const dateWidth = doc.getTextWidth("Date: ");
     doc.setFont(fontFamily, "normal");
-    doc.text(fmtDate(q.created_at), 361.00 + dateWidth, 210.00);
+    doc.text(styles.date_override || fmtDate(q.created_at), 361.00 + dateWidth, 210.00);
     
     doc.setFont(fontFamily, "bold");
     doc.text("Ref: ", 361.00, 228.00);

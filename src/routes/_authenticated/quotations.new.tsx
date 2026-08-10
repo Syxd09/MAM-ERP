@@ -619,6 +619,19 @@ function NewQuotationPage() {
                   placeholder="e.g. MAM-2026-0001"
                 />
               </div>
+              <div>
+                <Label>Date Override <span className="text-muted-foreground text-xs">(blank = auto)</span></Label>
+                <Input
+                  value={form.custom_styles.date_override || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      custom_styles: { ...form.custom_styles, date_override: e.target.value },
+                    })
+                  }
+                  placeholder="e.g. 10 Aug 2026"
+                />
+              </div>
               <div className="md:col-span-2">
                 <Label>Address</Label>
                 <Textarea
