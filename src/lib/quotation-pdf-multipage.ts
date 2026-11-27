@@ -178,7 +178,7 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
   const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
   const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
   const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-  const sGst = styles.seller_gstin || "29CTCPM1852L2ZC";
+  const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
   const sEmail = styles.seller_email || "mamindustries19@gmail.com";
   const sWeb = styles.seller_web || "www.mamindustries.in";
   const sPhone = styles.seller_phone || "6381163159";
@@ -292,9 +292,9 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
 
   // 5. Billing and Shipping Address (Left Box)
   // Bill To (y = 174.12 to 233.76)
-  let yBilling = 184;
+  let yBilling = 182;
   doc.setFont(fontFamily, "bold");
-  doc.setFontSize(8);
+  doc.setFontSize(7.5);
   doc.text("Bill To,", 55, yBilling);
 
   const billingLines: string[] = [];
@@ -317,18 +317,16 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
   }
 
   billingLines.forEach((line, index) => {
-    if (index === 0) {
-      doc.setFont(fontFamily, "bold");
-    } else {
-      doc.setFont(fontFamily, "normal");
-    }
+    doc.setFont(fontFamily, index === 0 ? "bold" : "normal");
+    doc.setFontSize(7.5);
     const billingNameX = colCoords.sl_no ? colCoords.sl_no.end + 4.64 : 98;
-    doc.text(line, billingNameX, yBilling + (index * 10));
+    doc.text(line, billingNameX, yBilling + (index * 8.5));
   });
 
   // Ship To (y = 233.76 to 293.16)
-  let yShipping = 244;
+  let yShipping = 241;
   doc.setFont(fontFamily, "bold");
+  doc.setFontSize(7.5);
   doc.text("Ship To,", 55, yShipping);
 
   const shippingLines: string[] = [];
@@ -356,13 +354,10 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
   }
 
   shippingLines.forEach((line, index) => {
-    if (index === 0) {
-      doc.setFont(fontFamily, "bold");
-    } else {
-      doc.setFont(fontFamily, "normal");
-    }
+    doc.setFont(fontFamily, index === 0 ? "bold" : "normal");
+    doc.setFontSize(7.5);
     const shippingNameX = colCoords.sl_no ? colCoords.sl_no.end + 4.64 : 98;
-    doc.text(line, shippingNameX, yShipping + (index * 10));
+    doc.text(line, shippingNameX, yShipping + (index * 8.5));
   });
 
   // 6. Right Side Metadata Block (y = 174.12 to 293.16)
@@ -578,7 +573,7 @@ export function generateClassicPDF(q: QuotationPDFData): jsPDF | void {
   const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
   const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
   const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-  const sGst = styles.seller_gstin || "29CTCPM1852L2ZC";
+  const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
   const sEmail = styles.seller_email || "mamindustries19@gmail.com";
   const sWeb = styles.seller_web || "www.mamindustries.in";
   const sPhone = styles.seller_phone || "6381163159";

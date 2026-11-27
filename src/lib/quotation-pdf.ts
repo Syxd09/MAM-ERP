@@ -219,7 +219,7 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
     const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
     const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
     const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-    const sGst = styles.seller_gstin || "29CTCPM1852L2ZC";
+    const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
     const sEmail = styles.seller_email || "mamindustries19@gmail.com";
     const sWeb = styles.seller_web || "www.mamindustries.in";
     const sPhone = styles.seller_phone || "6381163159";
@@ -256,9 +256,9 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
     doc.text(docTitle, 303.42, 166.50, { align: "center" });
     doc.setTextColor(textColor);
 
-    let yBilling = 184;
+    let yBilling = 182;
     doc.setFont(fontFamily, "bold");
-    doc.setFontSize(8);
+    doc.setFontSize(7.5);
     doc.text("Bill To,", 55, yBilling);
     const billingLines = [];
     if (q.customer_company) {
@@ -272,12 +272,14 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
     const cleanBillingLines = billingLines.filter(line => line && String(line).trim() !== "");
     cleanBillingLines.forEach((line, index) => {
       doc.setFont(fontFamily, index === 0 ? "bold" : "normal");
+      doc.setFontSize(7.5);
       const billingNameX = colCoords.sl_no ? colCoords.sl_no.end + 4.64 : 98;
-      doc.text(String(line), billingNameX, yBilling + (index * 10));
+      doc.text(String(line), billingNameX, yBilling + (index * 8.5));
     });
 
-    let yShipping = 244;
+    let yShipping = 241;
     doc.setFont(fontFamily, "bold");
+    doc.setFontSize(7.5);
     doc.text("Ship To,", 55, yShipping);
     const shippingLines = [];
     const shipToName = q.ship_to_name || q.customer_name;
@@ -295,8 +297,9 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
     const cleanShippingLines = shippingLines.filter(line => line && String(line).trim() !== "");
     cleanShippingLines.forEach((line, index) => {
       doc.setFont(fontFamily, index === 0 ? "bold" : "normal");
+      doc.setFontSize(7.5);
       const shippingNameX = colCoords.sl_no ? colCoords.sl_no.end + 4.64 : 98;
-      doc.text(String(line), shippingNameX, yShipping + (index * 10));
+      doc.text(String(line), shippingNameX, yShipping + (index * 8.5));
     });
 
     const drawMetaRow = (label: string, value: string | undefined | null, yPos: number) => {
@@ -672,7 +675,7 @@ export function generateClassicPDF(q: QuotationPDFData): jsPDF | void {
     const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
     const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
     const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-    const sGst = styles.seller_gstin || "29CTCPM1852L2ZC";
+    const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
     const sEmail = styles.seller_email || "mamindustries19@gmail.com";
     const sWeb = styles.seller_web || "www.mamindustries.in";
     const sPhone = styles.seller_phone || "6381163159";
