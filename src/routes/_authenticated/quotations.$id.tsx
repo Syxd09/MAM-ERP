@@ -172,7 +172,10 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
     signatory_name: quotation.signatory_name || "Mari Muthu R",
     print_seal: !!quotation.print_seal,
     logo_base64: quotation.logo_base64 || "",
-    custom_styles: quotation.custom_styles ? (typeof quotation.custom_styles === "string" ? JSON.parse(quotation.custom_styles) : quotation.custom_styles) : { ...defaultStyles },
+    custom_styles: (() => {
+      const s = quotation.custom_styles ? (typeof quotation.custom_styles === "string" ? JSON.parse(quotation.custom_styles) : quotation.custom_styles) : { ...defaultStyles };
+      return s?.seller_gstin === "29CTCPM1852L2ZC" ? { ...s, seller_gstin: "29CTCPM1851L1ZC" } : s;
+    })(),
   });
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>("none");
@@ -213,7 +216,10 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
         signatory_name: t.signatory_name || "Mari Muthu R",
         print_seal: t.print_seal ?? true,
         logo_base64: t.logo_base64 || "",
-        custom_styles: typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles }),
+        custom_styles: (() => {
+          const s = typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles });
+          return s?.seller_gstin === "29CTCPM1852L2ZC" ? { ...s, seller_gstin: "29CTCPM1851L1ZC" } : s;
+        })(),
       }));
       if (itemsData && itemsData.length > 0) {
         setItems(
@@ -389,7 +395,10 @@ function EditQuotationForm({ quotation, initialItems }: { quotation: any; initia
         signatory_name: quotation.signatory_name || "Mari Muthu R",
         print_seal: !!quotation.print_seal,
         logo_base64: quotation.logo_base64 || "",
-        custom_styles: quotation.custom_styles ? (typeof quotation.custom_styles === "string" ? JSON.parse(quotation.custom_styles) : quotation.custom_styles) : { ...defaultStyles },
+        custom_styles: (() => {
+      const s = quotation.custom_styles ? (typeof quotation.custom_styles === "string" ? JSON.parse(quotation.custom_styles) : quotation.custom_styles) : { ...defaultStyles };
+      return s?.seller_gstin === "29CTCPM1852L2ZC" ? { ...s, seller_gstin: "29CTCPM1851L1ZC" } : s;
+    })(),
       });
       setCustomerId(quotation.customer_id || "");
     }

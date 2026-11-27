@@ -145,7 +145,8 @@ function NewQuotationPage() {
     ]);
     if (t) {
       setForm((f) => {
-        const parsedStyles = typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles });
+        const rawStyles = typeof t.custom_styles === "string" ? JSON.parse(t.custom_styles) : (t.custom_styles || { ...defaultStyles });
+        const parsedStyles = rawStyles?.seller_gstin === "29CTCPM1852L2ZC" ? { ...rawStyles, seller_gstin: "29CTCPM1851L1ZC" } : rawStyles;
         return {
           ...f,
           document_title: t.document_title || "QUOTATION",

@@ -178,7 +178,7 @@ export function generateQuotationPDF(q: QuotationPDFData): jsPDF | void {
   const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
   const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
   const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-  const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
+  const sGst = !styles.seller_gstin || styles.seller_gstin === "29CTCPM1852L2ZC" ? "29CTCPM1851L1ZC" : styles.seller_gstin;
   const sEmail = styles.seller_email || "mamindustries19@gmail.com";
   const sWeb = styles.seller_web || "www.mamindustries.in";
   const sPhone = styles.seller_phone || "6381163159";
@@ -573,7 +573,7 @@ export function generateClassicPDF(q: QuotationPDFData): jsPDF | void {
   const sAddr1 = styles.seller_address_line1 || "NO 113 7th MILE NAIDU LAYOUT,";
   const sAddr2 = styles.seller_address_line2 || "YELACHENAHALLI, KANAKAPURA ROAD,";
   const sAddr3 = styles.seller_address_line3 || "BANGALORE, Karnataka 560062, India";
-  const sGst = styles.seller_gstin || "29CTCPM1851L1ZC";
+  const sGst = !styles.seller_gstin || styles.seller_gstin === "29CTCPM1852L2ZC" ? "29CTCPM1851L1ZC" : styles.seller_gstin;
   const sEmail = styles.seller_email || "mamindustries19@gmail.com";
   const sWeb = styles.seller_web || "www.mamindustries.in";
   const sPhone = styles.seller_phone || "6381163159";
